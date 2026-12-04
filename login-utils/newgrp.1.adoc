@@ -33,6 +33,8 @@ If no group is specified, the GID is changed to the login GID.
 
 An optional command can be specified, which is invoked after group change instead of the user's shell.
 
+The inherited environment is sanitized according to the same privileged-execution policy as the other util-linux set-user-ID tools. Dangerous loader and interpreter variables, as well as variables outside the built-in allowlist, are removed before the shell is executed.
+
 == OPTIONS
 
 *-c*, *--command*=__command__::

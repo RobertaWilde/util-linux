@@ -46,6 +46,20 @@ static int quiet;
 static int graceful;
 static struct ul_env_list *envs_removed;
 
+static void sanitize_mount_env(void)
+{
+	unsigned int flags = 0;
+	struct ul_env_audit *audit;
+
+	if (is_privileged_execution())
+		flags = UL_ENV_CLEANUP_AUDIT | UL_ENV_CLEANUP_LOG;
+	else
+		flags = UL_ENV_CLEANUP_COMPAT;
+
+	audit = ul_env_cleanup(&envs_removed, NULL, UL_ENV_SOURCE_DEFAULT, flags);
+	ul_env_audit_free(audit);
+}
+
 static int table_parser_errcb(struct libmnt_table *tb __attribute__((__unused__)),
 			const char *filename, int line)
 {
@@ -585,7 +599,7 @@ int main(int argc, char **argv)
 	};
 	int excl_st[ARRAY_SIZE(excl)] = UL_EXCL_STATUS_INIT;
 
-	__sanitize_env(&envs_removed);
+	sanitize_mount_env();
 	setlocale(LC_ALL, "");
 	bindtextdomain(PACKAGE, LOCALEDIR);
 	textdomain(PACKAGE);

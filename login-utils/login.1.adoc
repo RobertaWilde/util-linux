@@ -80,7 +80,7 @@ Forces *login* to stop display content specified by *MOTD_FILE* after the first 
 
 *LOGIN_ENV_SAFELIST* (string)::
 
-Forces *login* to protect the specified environment variables if *-p* is not used. The string value is a comma-separated list of variable names. For example: "LANG,LC_MESSAGES,LC_COLLATE".  The safelist is ignored for the environment variables HOME, SHELL and USER.
+Forces *login* to protect the specified environment variables if *-p* is not used. The string value is a comma-separated list of variable names. For example: "LANG,LC_MESSAGES,LC_COLLATE". The safelist is ignored for the environment variables HOME, SHELL and USER, and for variables that can inject code or affect program loading (for example, LD_PRELOAD, BASH_ENV, PYTHONPATH, and BASH_FUNC_* entries). Locale and terminal variables with a slash in their value are discarded.
 
 *LOGIN_PLAIN_PROMPT* (boolean)::
 

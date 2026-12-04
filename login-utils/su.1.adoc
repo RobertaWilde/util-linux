@@ -91,7 +91,7 @@ Do not create a pseudo-terminal, opposite of *--pty* and *-P*.
 Please note security advice about TIOCSTI vulnerability below.
 
 *-w*, *--whitelist-environment* __list__::
-Don't reset the environment variables specified in the comma-separated _list_ when clearing the environment for *--login*. The whitelist is ignored for the environment variables *HOME*, *SHELL*, *USER*, *LOGNAME*, and *PATH*.
+Don't reset the environment variables specified in the comma-separated _list_ when clearing the environment for *--login*. The whitelist is ignored for the environment variables *HOME*, *SHELL*, *USER*, *LOGNAME*, and *PATH*, and for variables that can inject code or affect program loading (for example, *LD_PRELOAD*, *BASH_ENV*, *PYTHONPATH*, and *BASH_FUNC_* entries). Whitelisted locale and terminal variables with a slash in their value are also discarded.
 
 include::man-common/help-version.adoc[]
 

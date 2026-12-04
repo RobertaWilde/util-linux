@@ -45,4 +45,18 @@ if grep -q "$($TS_HELPER_STRERROR EPERM)" "$TS_OUTPUT" "$TS_ERRLOG"; then
 fi
 ts_finalize_subtest
 
+ts_init_subtest "unsafe-and-empty"
+export UL_TEST_EMPTY=
+export LANG=../../evil
+export ld_preload=foo
+"$TS_CMD_UNSHARE" --whitelist-env UL_TEST_EMPTY,LANG,ld_preload /bin/sh -c \
+    'printf "%s:%s:%s\n" "${UL_TEST_EMPTY-unset}" "${LANG-unset}" "${ld_preload-unset}"' \
+    >>"$TS_OUTPUT" 2>>"$TS_ERRLOG"
+unset -v UL_TEST_EMPTY LANG ld_preload
+
+if grep -q "$($TS_HELPER_STRERROR EPERM)" "$TS_OUTPUT" "$TS_ERRLOG"; then
+        ts_skip "missing permissions"
+fi
+ts_finalize_subtest
+
 ts_finalize

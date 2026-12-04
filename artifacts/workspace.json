@@ -1,0 +1,17 @@
+{
+  "root": "/home/dev/feedback/uid68131",
+  "B": "/home/dev/feedback/uid68131",
+  "sha": "86eeb431358ea3074f6b6c09f56a05f643cb470c",
+  "wslDistro": "Ubuntu-26.04",
+  "source": {
+    "owner": "util-linux",
+    "repo": "util-linux",
+    "sha": "86eeb431358ea3074f6b6c09f56a05f643cb470c"
+  },
+  "fork": {
+    "owner": "RobertaWilde",
+    "repo": "util-linux",
+    "cloneUrl": "https://github.com/RobertaWilde/util-linux.git"
+  },
+  "at": "2026-12-04T22:49:42.229Z"
+}

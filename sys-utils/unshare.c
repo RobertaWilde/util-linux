@@ -1092,7 +1092,9 @@ int main(int argc, char *argv[])
 			clear_env = 1;
 			break;
 		case OPT_WHITELIST_ENV:
-			env_whitelist = env_list_add_getenvs(env_whitelist, optarg);
+			env_whitelist = env_list_add_getenvs_allowed(
+					env_whitelist, optarg,
+					UL_ENV_SOURCE_CMDLINE);
 			break;
 		case 'h':
 			usage();

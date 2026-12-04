@@ -194,6 +194,8 @@ The exit status value of the helper is returned as the exit status of *umount*(8
 
 == ENVIRONMENT
 
+When *umount* is executed with elevated privileges, the inherited environment is sanitized before any configuration or helper is processed. Only a small allowlist (for example, *TERM*, *COLORTERM*, *NO_COLOR*, *LANG*, *LANGUAGE*, and variables beginning with *LC_*) is preserved. Variables that can affect program loading or interpreter startup (for example, *LD_* variables, *BASH_ENV*, *PYTHONPATH*, and *BASH_FUNC_* entries) and variables outside the allowlist are removed. Variables removed for a restricted invocation are restored only after privileges are dropped. A summary of dangerous and protected removals is written to syslog.
+
 *LIBMOUNT_DEBUG*=all::
 Enable libmount debug output.
 

@@ -738,9 +738,12 @@ static void modify_environment(struct su_context *su, const char *shell)
 	 */
 	if (su->simulate_login) {
 		/* leave unchanged */
-		su->env_whitelist = env_list_add_getenv(su->env_whitelist, "TERM", NULL);
-		su->env_whitelist = env_list_add_getenv(su->env_whitelist, "COLORTERM", NULL);
-		su->env_whitelist = env_list_add_getenv(su->env_whitelist, "NO_COLOR", NULL);
+		su->env_whitelist = env_list_add_getenv_allowed(su->env_whitelist,
+					"TERM", NULL, UL_ENV_SOURCE_DEFAULT);
+		su->env_whitelist = env_list_add_getenv_allowed(su->env_whitelist,
+					"COLORTERM", NULL, UL_ENV_SOURCE_DEFAULT);
+		su->env_whitelist = env_list_add_getenv_allowed(su->env_whitelist,
+					"NO_COLOR", NULL, UL_ENV_SOURCE_DEFAULT);
 
 		/* Note that original su(1) has allocated environ[] by malloc
 		 * to the number of expected variables. This seems unnecessary
@@ -1129,7 +1132,9 @@ int su_main(int argc, char **argv, int mode)
 			break;
 
 		case 'w':
-			su->env_whitelist = env_list_add_getenvs(su->env_whitelist, optarg);
+			su->env_whitelist = env_list_add_getenvs_allowed(
+					su->env_whitelist, optarg,
+					UL_ENV_SOURCE_CMDLINE);
 			break;
 
 		case 'P':

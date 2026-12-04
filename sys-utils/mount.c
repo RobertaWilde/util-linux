@@ -43,6 +43,20 @@ static struct ul_env_list *envs_removed;
 
 static int mk_exit_code(struct libmnt_context *cxt, int rc);
 
+static void sanitize_mount_env(void)
+{
+	unsigned int flags = 0;
+	struct ul_env_audit *audit;
+
+	if (is_privileged_execution())
+		flags = UL_ENV_CLEANUP_AUDIT | UL_ENV_CLEANUP_LOG;
+	else
+		flags = UL_ENV_CLEANUP_COMPAT;
+
+	audit = ul_env_cleanup(&envs_removed, NULL, UL_ENV_SOURCE_DEFAULT, flags);
+	ul_env_audit_free(audit);
+}
+
 static void suid_drop(struct libmnt_context *cxt)
 {
 	const uid_t ruid = getuid();
@@ -770,7 +784,7 @@ int main(int argc, char **argv)
 	};
 	int excl_st[ARRAY_SIZE(excl)] = UL_EXCL_STATUS_INIT;
 
-	__sanitize_env(&envs_removed);
+	sanitize_mount_env();
 	setlocale(LC_ALL, "");
 	bindtextdomain(PACKAGE, LOCALEDIR);
 	textdomain(PACKAGE);

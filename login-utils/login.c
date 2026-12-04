@@ -1265,15 +1265,19 @@ static void init_environ(struct login_context *cxt)
 	char tmp[PATH_MAX];
 	int len, i;
 
-	saved = env_list_add_getenv(NULL, "TERM", "dumb");
-	saved = env_list_add_getenv(saved, "COLORTERM", NULL);
-	saved = env_list_add_getenv(saved, "NO_COLOR", NULL);
+	saved = env_list_add_getenv_allowed(NULL, "TERM", "dumb",
+					    UL_ENV_SOURCE_DEFAULT);
+	saved = env_list_add_getenv_allowed(saved, "COLORTERM", NULL,
+					    UL_ENV_SOURCE_DEFAULT);
+	saved = env_list_add_getenv_allowed(saved, "NO_COLOR", NULL,
+					    UL_ENV_SOURCE_DEFAULT);
 
 	/* destroy environment unless user has requested preservation (-p) */
 	if (!cxt->keep_env) {
 		const char *str = getlogindefs_str("LOGIN_ENV_SAFELIST", NULL);
 
-		saved = env_list_add_getenvs(saved, str);
+		saved = env_list_add_getenvs_allowed(saved, str,
+						     UL_ENV_SOURCE_LOGINDEFS);
 		environ = xcalloc(1, sizeof(char *));
 	}
 
