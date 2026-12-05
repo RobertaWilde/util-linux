@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+
+#
+# Regression test for library search path safety validation
+# (include/libpath.h, lib/libpath.c).
+#
+# The test_libpath unit program implements the explicit
+# "path entry -> type -> safety" pipeline checks and covers the required
+# boundaries: empty path item, relative/current-directory entry,
+# directory writable by an unprivileged user and paths containing
+# symlinks.  It also enforces the performance gate of 10000 validations
+# within 100 ms.
+#
+TS_TOPDIR="${0%/*}/../.."
+TS_DESC="library search path safety"
+
+. "$TS_TOPDIR"/functions.sh
+ts_init "$*"
+
+TEST_BIN="$top_builddir/test_libpath"
+ts_check_test_command "$TEST_BIN"
+
+# The unit program prints its own diagnostics and exits non-zero when a
+# boundary, rejection or performance check fails.  Stream its output to
+# the test log; the framework output/error files stay empty.
+if ! "$TEST_BIN"; then
+	ts_failed "test_libpath self-test failed (boundary, rejection or perf check)"
+fi
+
+ts_finalize

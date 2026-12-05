@@ -1,0 +1,19 @@
+
+-------------------- util-linux regression tests --------------------
+
+                    For development purpose only.                    
+                 Don't execute on production system!                 
+
+       kernel: Linux 6.18.58.1-microsoft-standard-WSL2    
+
+      options:  
+               --srcdir=/home/dev/feedback/uid69575/tests/.. 
+               --builddir=/home/dev/feedback/uid69575/tests/..
+
+      libpath: library search path safety     ...test_libpath perf: 10000 entry checks in 18.40 ms (limit 100 ms, checksum=49996)
+test_libpath: all boundary, gate and perf checks passed (10000 iterations, 100 ms limit)
+ OK
+
+---------------------------------------------------------------------
+  All 1 tests PASSED
+---------------------------------------------------------------------

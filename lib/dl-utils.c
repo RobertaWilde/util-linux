@@ -6,6 +6,7 @@
 #include <errno.h>
 
 #include "dl-utils.h"
+#include "libpath.h"
 
 /*
  * Open @libname with dlopen() and resolve all symbols listed in @syms
@@ -18,6 +19,19 @@ int ul_dlopen_symbols(const char *libname, int flags,
 		      void *opers, void **dl_handle)
 {
 	size_t i;
+	int rc;
+
+	/*
+	 * Security gate, executed before any library is mapped.  The
+	 * dynamic loader searches the colon-separated LD_LIBRARY_PATH
+	 * entries (empty entry means cwd) before the trusted system
+	 * directories; reject the load when any entry is relative, is
+	 * the current directory, or points at a directory writable by an
+	 * unprivileged user (see lib/libpath.c).
+	 */
+	rc = ul_libpath_env_validate("LD_LIBRARY_PATH");
+	if (rc != 0)
+		return rc;
 
 	errno = 0;
 

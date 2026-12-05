@@ -1,0 +1,409 @@
+The Meson build system
+Version: 1.12.1
+Source dir: /home/dev/feedback/uid69575
+Build dir: /home/dev/feedback/uid69575/build
+Build type: native build
+Project name: util-linux
+Project version: 2.43-devel
+C compiler for the host machine: cc (gcc 15.2.0 "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0")
+C linker for the host machine: cc ld.bfd 2.46
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Found pkg-config: YES (/usr/bin/pkg-config) 2.5.1
+Run-time dependency bash-completion found: YES 2.16.0
+Has header "byteswap.h" : YES 
+Has header "crypt.h" : YES 
+Has header "endian.h" : YES 
+Has header "err.h" : YES 
+Has header "errno.h" : YES 
+Has header "fcntl.h" : YES 
+Has header "getopt.h" : YES 
+Has header "inttypes.h" : YES 
+Has header "langinfo.h" : YES 
+Has header "lastlog.h" : YES 
+Has header "libutil.h" : NO 
+Has header "locale.h" : YES 
+Has header "mntent.h" : YES 
+Has header "paths.h" : YES 
+Has header "pty.h" : YES 
+Has header "semaphore.h" : YES 
+Has header "shadow.h" : YES 
+Has header "stdint.h" : YES 
+Has header "stdio_ext.h" : YES 
+Has header "stdlib.h" : YES 
+Has header "string.h" : YES 
+Has header "strings.h" : YES 
+Has header "unistd.h" : YES 
+Has header "utmp.h" : YES 
+Has header "utmpx.h" : YES 
+Has header "asm/io.h" : NO 
+Has header "linux/blkpg.h" : YES 
+Has header "linux/blkzoned.h" : YES 
+Has header "linux/capability.h" : YES 
+Has header "linux/cdrom.h" : YES 
+Has header "linux/compiler.h" : NO 
+Has header "linux/falloc.h" : YES 
+Has header "linux/fd.h" : YES 
+Has header "linux/fs.h" : YES 
+Has header "linux/fiemap.h" : YES 
+Has header "linux/gsmmux.h" : YES 
+Has header "linux/if_alg.h" : YES 
+Has header "linux/lp.h" : YES 
+Has header "linux/kcmp.h" : YES 
+Has header "linux/net_namespace.h" : YES 
+Has header "linux/nsfs.h" : YES 
+Has header "linux/openat2.h" : YES 
+Has header "linux/mount.h" : YES 
+Has header "linux/pr.h" : YES 
+Has header "linux/rfkill.h" : YES 
+Has header "linux/securebits.h" : YES 
+Has header "linux/tiocl.h" : YES 
+Has header "linux/version.h" : YES 
+Has header "linux/vm_sockets_diag.h" : YES 
+Has header "linux/watchdog.h" : YES 
+Has header "mqueue.h" : YES 
+Has header "net/if.h" : YES 
+Has header "net/if_dl.h" : NO 
+Has header "netinet/in.h" : YES 
+Has header "security/openpam.h" : NO 
+Has header "security/pam_appl.h" : NO 
+Has header "security/pam_misc.h" : NO 
+Has header "security/pam_modules.h" : NO 
+Has header "sys/auxv.h" : YES 
+Has header "sys/disk.h" : NO 
+Has header "sys/disklabel.h" : NO 
+Has header "sys/endian.h" : NO 
+Has header "sys/epoll.h" : YES 
+Has header "sys/file.h" : YES 
+Has header "sys/io.h" : YES 
+Has header "sys/ioccom.h" : NO 
+Has header "sys/ioctl.h" : YES 
+Has header "sys/klog.h" : YES 
+Has header "sys/mkdev.h" : NO 
+Has header "sys/mman.h" : YES 
+Has header "sys/mount.h" : YES 
+Has header "sys/param.h" : YES 
+Has header "sys/pidfd.h" : YES 
+Has header "sys/prctl.h" : YES 
+Has header "sys/resource.h" : YES 
+Has header "sys/sendfile.h" : YES 
+Has header "sys/signalfd.h" : YES 
+Has header "sys/socket.h" : YES 
+Has header "sys/sockio.h" : NO 
+Has header "sys/stat.h" : YES 
+Has header "sys/statfs.h" : YES 
+Has header "sys/swap.h" : YES 
+Has header "sys/syscall.h" : YES 
+Has header "sys/sysmacros.h" : YES 
+Has header "sys/time.h" : YES 
+Has header "sys/timex.h" : YES 
+Has header "sys/ttydefaults.h" : YES 
+Has header "sys/types.h" : YES 
+Has header "sys/ucred.h" : NO 
+Has header "sys/un.h" : YES 
+Has header "sys/vfs.h" : YES 
+Has header "sys/xattr.h" : YES 
+Has header "ncursesw/ncurses.h" : NO 
+Has header "ncursesw/term.h" : NO 
+Has header "ncurses.h" : NO 
+Has header "term.h" : NO 
+Found CMake: /usr/bin/cmake (4.2.3)
+Run-time dependency sqlite3 found: NO  (tried pkg-config)
+Checking for type "struct fanotify_event_info_header" : YES 
+Checking for type "struct mount_attr" : YES 
+Checking for type "struct statx" : YES 
+Checking whether type "struct statx" has member "stx_mnt_id" : YES 
+Checking for type "struct statmount" : YES 
+Header "linux/mount.h" has symbol "LSMT_ROOT" : YES 
+Header "bits/syscall.h" has symbol "SYS_statmount" : NO 
+Header "bits/syscall.h" has symbol "SYS_listmount" : NO 
+Header "sys/syscall.h" has symbol "__NR_landlock_create_ruleset" : YES 
+Header "sys/syscall.h" has symbol "__NR_landlock_add_rule" : YES 
+Header "sys/syscall.h" has symbol "__NR_landlock_restrict_self" : YES 
+Has header "sys/vfs.h" : YES (cached)
+Checking if "wchar_t support" compiles: YES 
+Checking if "assembler supports the "R" (SHF_GNU_RETAIN) section flag" compiles: YES 
+Library m found: YES
+Run-time dependency tinfo found: NO  (tried pkg-config and cmake)
+Run-time dependency ncursesw found: NO  (tried pkg-config and cmake)
+ncursesw6-config found: NO
+Run-time dependency curses found: NO  (tried pkg-config, pkg-config, pkg-config, pkg-config, config-tool and system)
+Dependency slang for host machine skipped: feature slang disabled
+Run-time dependency zlib found: YES 1.3.1
+Run-time dependency readline found: NO  (tried pkg-config and cmake)
+meson.build:418: WARNING: Conditional on version '>= 0.59.0' always evaluates to true
+Dependency intl for host machine skipped: feature nls disabled
+Run-time dependency libuser found: NO  (tried pkg-config and cmake)
+Library util found: YES
+Library utempter found: NO
+Run-time dependency dl found: YES
+Run-time dependency systemd found: NO  (tried pkg-config and cmake)
+Run-time dependency libsystemd found: YES 259
+Checking for function "sd_device_new_from_syspath" with dependency libsystemd: YES 
+Checking for function "sd_device_open" with dependency libsystemd: YES 
+Checking for function "sd_session_get_username" with dependency libsystemd: YES 
+Checking for function "sd_device_new_from_devname" with dependency libsystemd: YES 
+Run-time dependency libudev found: NO  (tried pkg-config and cmake)
+Library crypt skipped: feature build-newgrp disabled
+Library crypt found: YES
+Library pam found: NO
+Run-time dependency libcryptsetup found: NO  (tried pkg-config and cmake)
+Checking for function "crypt_activate_by_signed_key" with dependency libcryptsetup: NO 
+Run-time dependency libcap-ng found: NO  (tried pkg-config and cmake)
+Dependency libselinux for host machine skipped: feature selinux disabled
+Run-time dependency libmagic found: NO  (tried pkg-config and cmake)
+Run-time dependency libeconf found: NO  (tried pkg-config and cmake)
+Checking for function "econf_readConfig" with dependency libeconf: NO 
+Dependency audit for host machine skipped: feature audit disabled
+Run-time dependency fuse found: NO  (tried pkg-config and cmake)
+Has header "linux/btrfs.h" : YES 
+Has header "linux/blkpg.h" : YES (cached)
+Has header "linux/major.h" : YES 
+Has header "sched.h" : YES 
+Checking for type "cpu_set_t" : YES 
+Header "unistd.h" has symbol "environ" : YES 
+Header "signal.h" has symbol "sighandler_t" : YES 
+Header "asm/signal.h" has symbol "sigset_t" : YES 
+Checking for function "strsignal" : YES 
+Checking for type "union semun" : NO 
+Checking for type "loff_t" : YES 
+Checking if "langinfo.h defines ALTMON_x constants" compiles: YES 
+Checking if "langinfo.h defines _NL_ABALTMON_x constants" compiles: YES 
+Checking if "langinfo.h defines _NL_TIME_WEEK_1STDAY constant" compiles: YES 
+Checking for function "cachestat" : NO 
+Checking for function "clearenv" : YES 
+Checking for function "close_range" : YES 
+Checking for function "copy_file_range" : YES 
+Checking for function "__fpurge" : YES 
+Checking for function "fpurge" : NO 
+Checking for function "__fpending" : YES 
+Checking for function "sched_getscheduler" : YES 
+Checking for function "secure_getenv" : YES 
+Checking for function "__secure_getenv" : NO 
+Checking for function "eaccess" : YES 
+Checking for function "err" : YES 
+Checking for function "errx" : YES 
+Checking for function "explicit_bzero" : YES 
+Checking for function "fallocate" : YES 
+Checking for function "fchmodat2" : NO 
+Checking for function "fnmatch" : YES 
+Checking for function "fseeko" : YES 
+Checking for function "fsconfig" : YES 
+Checking for function "fsmount" : YES 
+Checking for function "fsopen" : YES 
+Checking for function "fspick" : YES 
+Checking for function "fsync" : YES 
+Checking for function "getttynam" : YES 
+Checking for function "utimensat" : YES 
+Checking for function "getauxval" : YES 
+Checking for function "getdomainname" : YES 
+Checking for function "getdtablesize" : YES 
+Checking for function "getexecname" : NO 
+Checking for function "getmntinfo" : NO 
+Checking for function "getrandom" : YES 
+Checking for function "getrlimit" : YES 
+Checking for function "getsgnam" : YES 
+Checking for function "inotify_init" : YES 
+Checking for function "jrand48" : YES 
+Checking for function "lchown" : YES 
+Checking for function "lgetxattr" : YES 
+Checking for function "llistxattr" : YES 
+Checking for function "llseek" : NO 
+Checking for function "newlocale" : YES 
+Checking for function "mkostemp" : YES 
+Checking for function "move_mount" : YES 
+Checking for function "mount_setattr" : YES 
+Checking for function "nanosleep" : YES 
+Checking for function "ntp_gettime" : YES 
+Checking for function "open_tree" : YES 
+Checking for function "personality" : YES 
+Checking for function "pidfd_getfd" : YES 
+Checking for function "pidfd_open" : YES 
+Checking for function "pidfd_send_signal" : YES 
+Checking for function "posix_fadvise" : YES 
+Checking for function "posix_fallocate" : YES 
+Checking for function "prctl" : YES 
+Checking for function "qsort_r" : YES 
+Checking for function "reallocarray" : YES 
+Checking for function "renameat2" : YES 
+Checking for function "rpmatch" : YES 
+Checking for function "scandirat" : YES 
+Checking for function "setprogname" : NO 
+Checking for function "sendfile" : YES 
+Checking for function "setns" : YES 
+Checking for function "setresgid" : YES 
+Checking for function "setresuid" : YES 
+Checking for function "sched_setattr" : YES 
+Checking for function "sched_setscheduler" : YES 
+Checking for function "sigqueue" : YES 
+Checking for function "srandom" : YES 
+Checking for function "strnchr" : NO 
+Checking for function "strndup" : YES 
+Checking for function "strnlen" : YES 
+Checking for function "strtod_l" : YES 
+Checking for function "sysconf" : YES 
+Checking for function "sysinfo" : YES 
+Checking for function "swapon" : YES 
+Checking for function "swapoff" : YES 
+Checking for function "timegm" : YES 
+Checking for function "unshare" : YES 
+Checking for function "usleep" : YES 
+Checking for function "uselocale" : YES 
+Checking for function "utimensat" : YES (cached)
+Checking for function "vwarnx" : YES 
+Checking for function "warn" : YES 
+Checking for function "warnx" : YES 
+Checking for function "prlimit" : YES 
+Checking for function "openat" : YES 
+Checking for function "fstatat" : YES 
+Checking for function "unlinkat" : YES 
+Checking for function "ioperm" : YES 
+Checking for function "iopl" : YES 
+Checking for function "futimens" : YES 
+Checking for function "inotify_init1" : YES 
+Checking for function "open_memstream" : YES 
+Checking for function "reboot" : YES 
+Checking for function "getusershell" : YES 
+Checking for function "fts_open" : YES 
+Checking for function "statx" : YES 
+Checking if "scandirat (compile test)" links: NO 
+Checking for function "mempcpy" : YES 
+Checking for function "dirfd" : YES 
+Checking whether type "DIR" has member "dd_fd" : NO 
+Checking whether type "struct tm" has member "tm_gmtoff" : YES 
+Checking for type "enum fsconfig_command" : YES 
+Checking whether type "struct termios" has member "c_line" : YES 
+Checking whether type "struct stat" has member "st_mtim.tv_nsec" : YES 
+Checking whether type "struct tm" has member "tm_zone" : YES 
+Header "time.h" has symbol "tzname" : YES 
+Header "linux/blkzoned.h" has symbol "BLK_ZONE_REP_CAPACITY" : YES 
+Header "linux/pr.h" has symbol "PR_REP_CAPACITY" : NO 
+Checking if "using tzname[]" compiles: YES 
+Checking for size of "time_t" : 8 
+Checking for function "socket" : YES 
+Library rt found: YES
+Checking for function "clock_gettime" : YES 
+Run-time dependency threads found: YES
+Checking for function "pthread_atfork" with dependency threads: YES 
+Checking for function "timer_create" : YES 
+Library rtas found: NO
+Header "math.h" has symbol "isnan" : YES 
+Header "errno.h" has symbol "program_invocation_short_name" : YES 
+Checking if "using __progname" compiles: YES 
+Header "linux/sed-opal.h" has symbol "IOC_OPAL_GET_STATUS" : YES 
+Header "sys/ioctl.h" has symbol "TIOCGLCKTRMIOS" : YES 
+Header "sys/socket.h" has symbol "SOCK_CLOEXEC" : YES 
+Header "sys/socket.h" has symbol "SOCK_NONBLOCK" : YES 
+Header "sys/socket.h" has symbol "SO_PASSCRED" : YES 
+Header "linux/vm_sockets.h" has symbol "VMADDR_CID_LOCAL" : YES 
+Message: Use CMOS clock: true
+Header "limits.h" has symbol "__GLIBC__" : YES 
+Checking for type "struct nsfs_file_handle" : YES 
+Program bison found: YES (/usr/bin/bison)
+Program flex found: YES (/usr/bin/flex)
+Program sed found: YES (/usr/bin/sed)
+Program python3 found: YES (/usr/bin/python3)
+Configuring config.h using configuration
+Compiler for C supports arguments -fno-common: YES 
+Compiler for C supports arguments -Waddress-of-packed-member: YES 
+Compiler for C supports arguments -Wdiscarded-qualifiers: YES 
+Compiler for C supports arguments -Wembedded-directive: NO 
+Compiler for C supports arguments -Wextra-semi: NO 
+Compiler for C supports arguments -Wformat-security: YES 
+Compiler for C supports arguments -Wimplicit-function-declaration: YES 
+Compiler for C supports arguments -Wmissing-declarations: YES 
+Compiler for C supports arguments -Wmissing-parameter-type: YES 
+Compiler for C supports arguments -Wmissing-prototypes: YES 
+Compiler for C supports arguments -Wnested-externs: YES 
+Compiler for C supports arguments -Wno-missing-field-initializers: YES 
+Compiler for C supports arguments -Wold-style-definition: YES 
+Compiler for C supports arguments -Wpointer-arith: YES 
+Compiler for C supports arguments -Wredundant-decls: YES 
+Compiler for C supports arguments -Wsign-compare: YES 
+Compiler for C supports arguments -Wstrict-prototypes: YES 
+Compiler for C supports arguments -Wtype-limits: YES 
+Compiler for C supports arguments -Wuninitialized: YES 
+Compiler for C supports arguments -Wunused-but-set-parameter: YES 
+Compiler for C supports arguments -Wunused-but-set-variable: YES 
+Compiler for C supports arguments -Wunused-parameter: YES 
+Compiler for C supports arguments -Wunused-result: YES 
+Compiler for C supports arguments -Wunused-variable: YES 
+Compiler for C supports arguments -Wvla: YES 
+Compiler for C supports arguments -Walloca: YES 
+Configuring blkid.h using configuration
+Compiler for C supports link arguments -Wl,--version-script=/home/dev/feedback/uid69575/libblkid/src/libblkid.sym: YES 
+Found pkg-config: YES (/usr/bin/pkg-config) 2.5.1
+libblkid/meson.build:184: WARNING: Conditional on version '>= 0.54.0' always evaluates to true
+Configuring libmount.h using configuration
+Compiler for C supports link arguments -Wl,--version-script=/home/dev/feedback/uid69575/libmount/src/libmount.sym: YES 
+libmount/meson.build:154: WARNING: Conditional on version '>= 0.54.0' always evaluates to true
+Program python3 found: YES (/usr/bin/python3)
+Found pkg-config: YES (/usr/bin/pkg-config) 2.5.1
+Run-time dependency python found: YES 3.14
+Configuring libsmartcols.h using configuration
+Compiler for C supports link arguments -Wl,--version-script=/home/dev/feedback/uid69575/libsmartcols/src/libsmartcols.sym: YES 
+libsmartcols/meson.build:81: WARNING: Conditional on version '>= 0.54.0' always evaluates to true
+Compiler for C supports link arguments -Wl,--version-script=/home/dev/feedback/uid69575/libuuid/src/libuuid.sym: YES 
+libuuid/meson.build:68: WARNING: Conditional on version '>= 0.54.0' always evaluates to true
+Configuring lastlog2.h using configuration
+Configuring libfdisk.h using configuration
+Compiler for C supports link arguments -Wl,--version-script=/home/dev/feedback/uid69575/libfdisk/src/libfdisk.sym: YES 
+libfdisk/meson.build:92: WARNING: Conditional on version '>= 0.54.0' always evaluates to true
+Program gettext skipped: feature nls disabled
+Checking for type "struct seminfo" : YES 
+Checking for function "shm_open" : YES 
+Checking for function "sem_close" : YES 
+Has header "linux/pr.h" : YES (cached)
+Has header "linux/if.h" : YES 
+Has header "linux/rtc.h" : YES 
+Has header "sys/personality.h" : YES 
+Has header "linux/raw.h" : NO 
+Header "paths.h" has symbol "_PATH_UTMP" : YES 
+Header "paths.h" has symbol "_PATH_UTMP" : YES (cached)
+Header "linux/bpf.h" has symbol "BPF_OBJ_NAME_LEN" : YES 
+Header "linux/bpf.h" has symbol "BPF_TAG_SIZE" : YES 
+Header "fcntl.h" has symbol "F_GETPIPE_SZ" : YES 
+Has header "linux/audit.h" : YES 
+Has header "linux/seccomp.h" : YES 
+Checking if "has AUDIT_ARCH_NATIVE" compiles: YES 
+Header "linux/bpf.h" has symbol "BPF_LINK_CREATE" : YES 
+Header "linux/bpf.h" has symbol "BPF_F_MMAPABLE" : YES 
+Has header "linux/io_uring.h" : YES 
+Configuring meson.conf with command
+Program tests/run.sh found: YES (/home/dev/feedback/uid69575/tests/run.sh)
+Program asciidoctor found: NO
+Build targets in project: 244
+
+util-linux 2.43-devel
+
+  components
+    all-programs      : auto
+    libblkid          : enabled
+    libuuid           : enabled
+    liblastlog2       : disabled
+    login-lastlogin   : disabled
+    login-stat-mail   : disabled
+    login-chown-vcs   : disabled
+    libmount          : enabled
+    libsmartcols      : enabled
+    libfdisk          : enabled
+    uuidd             : enabled
+    libsystemd        : enabled
+    systemd dlopen    : disabled
+    cryptsetup support: disabled
+    cryptsetup dlopen : disabled
+    SELinux support   : disabled
+    SELinux dlopen    : disabled
+    libeconf          : disabled
+    econf dlopen      : disabled
+    libfuse           : disabled
+    plymouth support  : enabled
+    pam_lastlog2      : disabled
+
+    static programs   :
+
+  User defined options
+    nls               : disabled
+
+Found ninja-1.13.2 at /home/dev/.local/bin/ninja
+Generating targets:   0%|          | 0/244 eta ?Generating targets:  52%|█████▏    | 126/244 eta 00:00                                                      Writing build.ninja:   0%|          | 0/849 eta ?                                                 

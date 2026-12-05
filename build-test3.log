@@ -1,0 +1,4 @@
+  CC       lib/test_libpath-libpath.o
+  CC       lib/libcommon_la-libpath.lo
+  CCLD     libcommon.la
+  CCLD     test_libpath

@@ -28,6 +28,7 @@ libcommon_la_SOURCES = \
 	lib/fileutils.c \
 	lib/idcache.c \
 	lib/jsonwrt.c \
+	lib/libpath.c \
 	lib/mangle.c \
 	lib/match.c \
 	lib/mbsalign.c \
@@ -133,6 +134,7 @@ check_PROGRAMS += \
 	test_timeutils \
 	test_c_strtod \
 	test_logindefs \
+	test_libpath \
 	test_parsepid
 
 
@@ -271,6 +273,10 @@ test_pwdutils_LDADD = $(LDADD) libcommon.la
 test_remove_env_SOURCES = lib/env.c
 test_remove_env_CFLAGS = $(AM_CFLAGS) -DTEST_PROGRAM_ENV
 test_remove_env_LDADD = $(LDADD) libcommon.la
+
+test_libpath_SOURCES = lib/libpath.c lib/dl-utils.c include/dl-utils.h
+test_libpath_CFLAGS = $(AM_CFLAGS) -DTEST_PROGRAM_LIBPATH
+test_libpath_LDADD = $(LDADD) libcommon.la $(common_dl_ldadd)
 
 test_buffer_SOURCES = lib/buffer.c
 test_buffer_CFLAGS = $(AM_CFLAGS) -DTEST_PROGRAM_BUFFER

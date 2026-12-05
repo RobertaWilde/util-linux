@@ -13,6 +13,7 @@ lib_common_sources = '''
 	env.c
 	fileutils.c
 	jsonwrt.c
+	libpath.c
 	mangle.c
 	match.c
 	mbsalign.c

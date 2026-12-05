@@ -1,0 +1,25 @@
+
+Generating build-system with:
+   autopoint:  
+   aclocal:    aclocal (GNU automake) 1.18.1
+   autoconf:   autoconf (GNU Autoconf) 2.72
+   autoheader: autoheader (GNU Autoconf) 2.72
+   automake:   automake (GNU automake) 1.18.1
+   libtoolize: libtoolize (GNU libtool) 2.5.4 Debian-2.5.4-9
+   flex:       flex 2.6.4
+   bison:      bison (GNU Bison) 3.8.2
+
+libtoolize: putting auxiliary files in AC_CONFIG_AUX_DIR, 'config'.
+libtoolize: linking file 'config/ltmain.sh'
+libtoolize: putting macros in AC_CONFIG_MACRO_DIRS, 'm4'.
+libtoolize: linking file 'm4/libtool.m4'
+libtoolize: linking file 'm4/ltoptions.m4'
+libtoolize: linking file 'm4/ltsugar.m4'
+libtoolize: linking file 'm4/ltversion.m4'
+libtoolize: linking file 'm4/lt~obsolete.m4'
+configure.ac:13: installing 'config/compile'
+configure.ac:14: installing 'config/missing'
+Makefile.am: installing 'config/depcomp'
+
+Now type './configure' and 'make' to compile.
+
