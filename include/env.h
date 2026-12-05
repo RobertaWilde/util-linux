@@ -27,6 +27,40 @@ extern struct ul_env_list *env_list_from_fd(int pid);
 
 extern char *safe_getenv(const char *arg);
 
+/*
+ * Environment variable validation limits (in bytes, without the
+ * terminating zero). Values longer than UL_ENV_VALUE_MAX are truncated,
+ * variables with a missing/overlong/malformed name or with invalid
+ * encoding in the value are rejected.
+ */
+#define UL_ENV_NAME_MAX		255
+#define UL_ENV_VALUE_MAX	32768
+
+/* Disposition decided by ul_env_check() */
+enum {
+	UL_ENV_ACCEPT = 0,	/* pass to the child as-is */
+	UL_ENV_TRUNCATE,	/* value too long, pass truncated */
+	UL_ENV_REJECT		/* do not pass to the child at all */
+};
+
+/*
+ * Validation verdict for one environment variable: name, lengths,
+ * encoding and the resulting disposition.
+ */
+struct ul_env_verdict {
+	const char	*name;		/* variable name */
+	size_t		name_len;	/* name length in bytes */
+	size_t		value_len;	/* value length in bytes */
+	int		encoding_ok;	/* value encoding is well-formed */
+	int		action;		/* UL_ENV_* disposition */
+};
+
+extern int ul_env_check(const char *name, const char *value,
+			struct ul_env_verdict *verdict);
+extern int ul_env_check_string(const char *str,
+			struct ul_env_verdict *verdict);
+extern int env_list_setenv_checked(struct ul_env_list *ls, int overwrite);
+
 #ifndef XSETENV_EXIT_CODE
 # define XSETENV_EXIT_CODE EXIT_FAILURE
 #endif

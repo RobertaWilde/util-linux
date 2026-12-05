@@ -209,7 +209,7 @@ static void setenv_from_fd(int fd)
 #else
 	environ = NULL;
 #endif
-	if (ls && env_list_setenv(ls, 0) < 0)
+	if (ls && env_list_setenv_checked(ls, 0) < 0)
 		err(EXIT_FAILURE, _("failed to set environment variables"));
 	env_list_free(ls);
 	close(fd);

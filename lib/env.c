@@ -208,6 +208,180 @@ int env_list_setenv(struct ul_env_list *ls, int overwrite)
 	return rc;
 }
 
+/*
+ * Returns the number of bytes of the well-formed UTF-8 sequence starting
+ * at @p, or 0 if the sequence is invalid. Never reads past the
+ * terminating zero; an incomplete sequence at the end of the string is
+ * invalid.
+ */
+static size_t env_utf8_seqlen(const unsigned char *p)
+{
+	if (*p < 0x80)
+		return 1;
+	if (*p >= 0xc2 && *p <= 0xdf) {
+		if ((p[1] & 0xc0) == 0x80)
+			return 2;
+		return 0;
+	}
+	if (*p >= 0xe0 && *p <= 0xef) {
+		if ((p[1] & 0xc0) != 0x80 || (p[2] & 0xc0) != 0x80)
+			return 0;
+		if (*p == 0xe0 && p[1] < 0xa0)	/* overlong */
+			return 0;
+		if (*p == 0xed && p[1] >= 0xa0)	/* surrogate */
+			return 0;
+		return 3;
+	}
+	if (*p >= 0xf0 && *p <= 0xf4) {
+		if ((p[1] & 0xc0) != 0x80 || (p[2] & 0xc0) != 0x80
+		    || (p[3] & 0xc0) != 0x80)
+			return 0;
+		if (*p == 0xf0 && p[1] < 0x90)	/* overlong */
+			return 0;
+		if (*p == 0xf4 && p[1] > 0x8f)	/* beyond U+10FFFF */
+			return 0;
+		return 4;
+	}
+	return 0;
+}
+
+/*
+ * Returns non-zero if @s is well-formed UTF-8 (ASCII is a subset).
+ */
+static int env_value_encoding_ok(const char *s)
+{
+	const unsigned char *p = (const unsigned char *) s;
+	size_t n;
+
+	while (*p) {
+		n = env_utf8_seqlen(p);
+		if (n == 0)
+			return 0;
+		p += n;
+	}
+	return 1;
+}
+
+/*
+ * Returns the length in bytes of @s capped at @max, shortened as needed
+ * so that a multi-byte UTF-8 sequence is never split.
+ */
+static size_t env_utf8_trunc_len(const char *s, size_t max)
+{
+	const unsigned char *p = (const unsigned char *) s;
+	size_t len = 0, n;
+
+	while (len < max && p[len]) {
+		n = env_utf8_seqlen(p + len);
+		if (n == 0 || len + n > max)
+			break;
+		len += n;
+	}
+	return len;
+}
+
+/*
+ * Validates one environment variable and fills @verdict (if not NULL)
+ * with the name, lengths, encoding status and the disposition. Returns
+ * the disposition (UL_ENV_ACCEPT, UL_ENV_TRUNCATE or UL_ENV_REJECT).
+ */
+int ul_env_check(const char *name, const char *value,
+		 struct ul_env_verdict *verdict)
+{
+	struct ul_env_verdict v;
+
+	v.name = name;
+	v.name_len = name ? strlen(name) : 0;
+	v.value_len = value ? strlen(value) : 0;
+	v.encoding_ok = 1;
+	v.action = UL_ENV_ACCEPT;
+
+	if (!name || v.name_len == 0 || v.name_len > UL_ENV_NAME_MAX
+	    || strchr(name, '='))
+		v.action = UL_ENV_REJECT;
+	else if (value && !env_value_encoding_ok(value)) {
+		v.encoding_ok = 0;
+		v.action = UL_ENV_REJECT;
+	} else if (v.value_len > UL_ENV_VALUE_MAX)
+		v.action = UL_ENV_TRUNCATE;
+
+	if (verdict)
+		*verdict = v;
+	return v.action;
+}
+
+/*
+ * Like ul_env_check(), but takes one "name=value" string.
+ */
+int ul_env_check_string(const char *str, struct ul_env_verdict *verdict)
+{
+	const char *val;
+	char buf[UL_ENV_NAME_MAX + 1];
+	size_t namesz;
+
+	if (!str)
+		return ul_env_check(NULL, NULL, verdict);
+
+	val = strchr(str, '=');
+	if (!val)
+		return ul_env_check(NULL, NULL, verdict);
+
+	namesz = val - str;
+	if (namesz > UL_ENV_NAME_MAX) {
+		struct ul_env_verdict v = {
+			.name		= str,
+			.name_len	= namesz,
+			.value_len	= strlen(val + 1),
+			.encoding_ok	= 1,
+			.action		= UL_ENV_REJECT,
+		};
+		if (verdict)
+			*verdict = v;
+		return v.action;
+	}
+
+	memcpy(buf, str, namesz);
+	buf[namesz] = '\0';
+	return ul_env_check(buf, val + 1, verdict);
+}
+
+/*
+ * Like env_list_setenv(), but validates each variable with ul_env_check()
+ * first: rejected variables are skipped, overlong values are truncated at
+ * a UTF-8 boundary. Intended to be the last step before the environment
+ * is handed over to a child process.
+ */
+int env_list_setenv_checked(struct ul_env_list *ls, int overwrite)
+{
+	int rc = 0;
+
+	while (ls && rc == 0) {
+		if (ls->name && ls->value) {
+			switch (ul_env_check(ls->name, ls->value, NULL)) {
+			case UL_ENV_REJECT:
+				warnx(_("rejected invalid environment variable: %s"),
+				      ls->name);
+				break;
+			case UL_ENV_TRUNCATE: {
+				char buf[UL_ENV_VALUE_MAX + 1];
+				size_t len;
+
+				len = env_utf8_trunc_len(ls->value, UL_ENV_VALUE_MAX);
+				memcpy(buf, ls->value, len);
+				buf[len] = '\0';
+				rc = setenv(ls->name, buf, overwrite);
+				break;
+			}
+			default:
+				rc = setenv(ls->name, ls->value, overwrite);
+				break;
+			}
+		}
+		ls = ls->next;
+	}
+	return rc;
+}
+
 void env_list_free(struct ul_env_list *ls)
 {
 	while (ls) {
@@ -286,6 +460,8 @@ return secure_getenv(arg);
 }
 
 #ifdef TEST_PROGRAM_ENV
+#include <time.h>
+
 /*
  * Sizes of name=value strings (without the terminating zero) for
  * test_from_fd(); the totals are around the read buffer size.
@@ -380,6 +556,227 @@ static int test_from_fd_empty(void)
 	return rc;
 }
 
+/*
+ * One ul_env_check() call must yield the expected disposition.
+ */
+static int test_check_one(const char *name, const char *value, int expect)
+{
+	struct ul_env_verdict v;
+	int rc;
+
+	rc = ul_env_check(name, value, &v);
+	if (rc != expect || v.action != expect) {
+		warnx("check: '%s' got disposition %d, expected %d",
+		      name ? name : "(null)", rc, expect);
+		return 1;
+	}
+	if (expect == UL_ENV_REJECT && value && !env_value_encoding_ok(value)
+	    && v.encoding_ok) {
+		warnx("check: '%s' invalid encoding not reported", name);
+		return 1;
+	}
+	return 0;
+}
+
+/*
+ * Edge cases: invalid bytes in the value, value exactly at the length
+ * limit, value one byte over the limit, empty value, malformed names.
+ */
+static int test_check_limits(void)
+{
+	char *name, *value;
+	size_t i;
+	int rc = 0;
+
+	name = malloc(UL_ENV_NAME_MAX + 2);
+	value = malloc(UL_ENV_VALUE_MAX + 3);
+	if (!name || !value)
+		err(EXIT_FAILURE, "test setup failed");
+
+	/* value with invalid bytes (lone continuation byte, 0xff) */
+	rc |= test_check_one("UL_T_BADENC1", "abc\x80xyz", UL_ENV_REJECT);
+	rc |= test_check_one("UL_T_BADENC2", "abc\xff" "xyz", UL_ENV_REJECT);
+	/* truncated multi-byte sequence at the end of the value */
+	rc |= test_check_one("UL_T_BADENC3", "abc\xc3", UL_ENV_REJECT);
+	/* overlong encoding and surrogate */
+	rc |= test_check_one("UL_T_BADENC4", "a\xe0\x80\x80" "b", UL_ENV_REJECT);
+	rc |= test_check_one("UL_T_BADENC5", "a\xed\xa0\x80" "b", UL_ENV_REJECT);
+
+	/* valid UTF-8 and plain ASCII pass */
+	rc |= test_check_one("UL_T_UTF8", "h\xc3\xa9llo w\xc3\xb6rld", UL_ENV_ACCEPT);
+	rc |= test_check_one("UL_T_ASCII", "plain value", UL_ENV_ACCEPT);
+
+	/* empty value is valid */
+	rc |= test_check_one("UL_T_EMPTY", "", UL_ENV_ACCEPT);
+	rc |= test_check_one("UL_T_NULLVAL", NULL, UL_ENV_ACCEPT);
+
+	/* value exactly at the limit passes, one byte over is truncated */
+	memset(value, 'x', UL_ENV_VALUE_MAX + 2);
+	value[UL_ENV_VALUE_MAX] = '\0';
+	rc |= test_check_one("UL_T_MAXVAL", value, UL_ENV_ACCEPT);
+	value[UL_ENV_VALUE_MAX] = 'x';
+	value[UL_ENV_VALUE_MAX + 1] = '\0';
+	rc |= test_check_one("UL_T_OVERVAL", value, UL_ENV_TRUNCATE);
+
+	/* name exactly at the limit passes, one byte over is rejected */
+	memset(name, 'n', UL_ENV_NAME_MAX + 1);
+	name[UL_ENV_NAME_MAX] = '\0';
+	rc |= test_check_one(name, "x", UL_ENV_ACCEPT);
+	name[UL_ENV_NAME_MAX] = 'n';
+	name[UL_ENV_NAME_MAX + 1] = '\0';
+	rc |= test_check_one(name, "x", UL_ENV_REJECT);
+
+	/* empty, missing or malformed name */
+	rc |= test_check_one("", "x", UL_ENV_REJECT);
+	rc |= test_check_one(NULL, "x", UL_ENV_REJECT);
+	rc |= test_check_one("UL_T_EQ=NAME", "x", UL_ENV_REJECT);
+
+	/* truncation must not split a multi-byte UTF-8 sequence */
+	memset(value, 'a', UL_ENV_VALUE_MAX - 1);
+	value[UL_ENV_VALUE_MAX - 1] = '\xc3';
+	value[UL_ENV_VALUE_MAX] = '\xa9';	/* one 2-byte char at the edge */
+	value[UL_ENV_VALUE_MAX + 1] = 'b';
+	value[UL_ENV_VALUE_MAX + 2] = '\0';
+	i = env_utf8_trunc_len(value, UL_ENV_VALUE_MAX);
+	if (i != UL_ENV_VALUE_MAX - 1) {
+		warnx("check: UTF-8 truncation to %zu, expected %d",
+		      i, UL_ENV_VALUE_MAX - 1);
+		rc = 1;
+	}
+
+	free(name);
+	free(value);
+	return rc;
+}
+
+/*
+ * env_list_setenv_checked() applies dispositions: rejected variables are
+ * skipped, overlong values truncated, duplicate names follow the
+ * overwrite flag.
+ */
+static int test_setenv_checked(void)
+{
+	struct ul_env_list *ls = NULL;
+	char *value;
+	const char *p;
+	int rc = 0;
+
+	value = malloc(UL_ENV_VALUE_MAX + 2);
+	if (!value)
+		err(EXIT_FAILURE, "test setup failed");
+
+	/* rejected variable must not reach the environment */
+	ls = env_list_add_variable(ls, "UL_T_SC_BAD", "abc\xffxyz");
+	if (env_list_setenv_checked(ls, 1) != 0) {
+		warnx("setenv_checked: failed on rejected variable");
+		rc = 1;
+	}
+	if (getenv("UL_T_SC_BAD")) {
+		warnx("setenv_checked: rejected variable was set");
+		rc = 1;
+	}
+	env_list_free(ls);
+	ls = NULL;
+
+	/* overlong value is truncated to the limit */
+	memset(value, 'x', UL_ENV_VALUE_MAX + 1);
+	value[UL_ENV_VALUE_MAX + 1] = '\0';
+	ls = env_list_add_variable(ls, "UL_T_SC_TRUNC", value);
+	if (env_list_setenv_checked(ls, 1) != 0) {
+		warnx("setenv_checked: failed on truncated variable");
+		rc = 1;
+	}
+	p = getenv("UL_T_SC_TRUNC");
+	if (!p || strlen(p) != UL_ENV_VALUE_MAX) {
+		warnx("setenv_checked: truncated value has length %zu, expected %d",
+		      p ? strlen(p) : 0, UL_ENV_VALUE_MAX);
+		rc = 1;
+	}
+
+	/* duplicate names: with overwrite the first list entry wins */
+	ls = env_list_add_variable(ls, "UL_T_SC_DUP", "first");
+	ls = env_list_add_variable(ls, "UL_T_SC_DUP", "second");
+	if (env_list_setenv_checked(ls, 1) != 0) {
+		warnx("setenv_checked: failed on duplicate names");
+		rc = 1;
+	}
+	p = getenv("UL_T_SC_DUP");
+	if (!p || strcmp(p, "first") != 0) {
+		warnx("setenv_checked: duplicate name resolved to '%s'",
+		      p ? p : "(null)");
+		rc = 1;
+	}
+
+	/* empty value passes through */
+	ls = env_list_add_variable(ls, "UL_T_SC_EMPTY", "");
+	if (env_list_setenv_checked(ls, 1) != 0) {
+		warnx("setenv_checked: failed on empty value");
+		rc = 1;
+	}
+	p = getenv("UL_T_SC_EMPTY");
+	if (!p || *p) {
+		warnx("setenv_checked: empty value came back as '%s'",
+		      p ? p : "(null)");
+		rc = 1;
+	}
+
+	unsetenv("UL_T_SC_BAD");
+	unsetenv("UL_T_SC_TRUNC");
+	unsetenv("UL_T_SC_DUP");
+	unsetenv("UL_T_SC_EMPTY");
+	env_list_free(ls);
+	free(value);
+	return rc;
+}
+
+/*
+ * Performance gate: validating 10000 variables must take less than
+ * 100 ms.
+ */
+#define PERF_NVARS	10000
+#define PERF_LIMIT_MS	100
+
+static int test_check_perf(void)
+{
+	struct timespec start, end;
+	char **vars;
+	size_t i;
+	long ms;
+	int sum = 0, rc = 0;
+
+	vars = malloc(PERF_NVARS * sizeof(char *));
+	if (!vars)
+		err(EXIT_FAILURE, "test setup failed");
+	for (i = 0; i < PERF_NVARS; i++) {
+		vars[i] = malloc(128);
+		if (!vars[i])
+			err(EXIT_FAILURE, "test setup failed");
+		snprintf(vars[i], 128, "UL_PERF_%06zu=v%072zu", i, i);
+	}
+
+	clock_gettime(CLOCK_MONOTONIC, &start);
+	for (i = 0; i < PERF_NVARS; i++)
+		sum += ul_env_check_string(vars[i], NULL);
+	clock_gettime(CLOCK_MONOTONIC, &end);
+
+	ms = (end.tv_sec - start.tv_sec) * 1000
+	   + (end.tv_nsec - start.tv_nsec) / 1000000;
+	if (ms > PERF_LIMIT_MS) {
+		warnx("perf: %d checks took %ld ms, limit is %d ms",
+		      PERF_NVARS, ms, PERF_LIMIT_MS);
+		rc = 1;
+	}
+	if (sum != 0) {
+		warnx("perf: unexpected disposition for generated variables");
+		rc = 1;
+	}
+
+	for (i = 0; i < PERF_NVARS; i++)
+		free(vars[i]);
+	free(vars);
+	return rc;
+}
+
 int main(void)
 {
 	char *const *bad;
@@ -437,6 +834,12 @@ int main(void)
 	    || test_from_fd(from_fd_4k, ARRAY_SIZE(from_fd_4k))
 	    || test_from_fd(from_fd_over_1k, ARRAY_SIZE(from_fd_over_1k))
 	    || test_from_fd_empty())
+		retval = EXIT_FAILURE;
+
+	/* environment variable validation */
+	if (test_check_limits()
+	    || test_setenv_checked()
+	    || test_check_perf())
 		retval = EXIT_FAILURE;
 
 	return retval;

@@ -1277,7 +1277,7 @@ static void init_environ(struct login_context *cxt)
 		environ = xcalloc(1, sizeof(char *));
 	}
 
-	if (env_list_setenv(saved, 1) != 0)
+	if (env_list_setenv_checked(saved, 1) != 0)
 		err(EXIT_FAILURE, _("failed to set the environment variables"));
 
 	env_list_free(saved);

@@ -766,7 +766,7 @@ static void modify_environment(struct su_context *su, const char *shell)
 		xsetenv("LOGNAME", pw->pw_name, 1);
 
 		/* apply all from whitelist, but no overwrite */
-		if (env_list_setenv(su->env_whitelist, 0) != 0)
+		if (env_list_setenv_checked(su->env_whitelist, 0) != 0)
 			err(EXIT_FAILURE, _("failed to set environment variables"));
 
 	/* Set HOME, SHELL, and (if not becoming a superuser) USER and LOGNAME.
